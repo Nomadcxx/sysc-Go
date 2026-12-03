@@ -36,6 +36,16 @@ jobs:
           go build -buildvcs=false -ldflags "-s -w" -o dist/syscgo-tui ./cmd/syscgo-tui
           go build -buildvcs=false -ldflags "-s -w" -o dist/flf2bit ./cmd/flf2bit
 
+      - name: Verify release version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          reported_version=$(dist/syscgo -version)
+          expected_version="syscgo version ${GITHUB_REF_NAME#v}"
+          if [ "$reported_version" != "$expected_version" ]; then
+            echo "$GITHUB_REF_NAME reports '$reported_version', expected '$expected_version'" >&2
+            exit 1
+          fi
+
       - name: Generate checksums
         run: |
           cd dist
